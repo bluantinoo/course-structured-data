@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Entry point.
  *
  * Configuration, from wp-config.php or a site mu-plugin:
- *   CSD_ADAPTER          adapter key ('varese'); filter 'csd_adapter' can return an object instead.
+ *   CSD_ADAPTER          adapter key ('iic' or 'varese'); filter 'csd_adapter' can return an object instead.
  *   CSD_MODULES          comma separated modules, default 'courses,venues'.
  *   CSD_ONLY_TERMS       comma separated 'taxonomy:slug' pairs, e.g. 'pa_materia:yoga,pa_materia:pilates':
  *                        limits output to those courses (pilot). Product categories are generic on
@@ -52,6 +52,7 @@ class CSD_Plugin {
 
 		$key      = defined( 'CSD_ADAPTER' ) ? CSD_ADAPTER : '';
 		$adapters = array(
+			'iic'    => 'CSD_Adapter_IIC',
 			'varese' => 'CSD_Adapter_Varese',
 		);
 		$instance = isset( $adapters[ $key ] ) ? new $adapters[ $key ]() : null;

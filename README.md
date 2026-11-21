@@ -7,8 +7,8 @@ The goal is to let search engines and AI assistants read what a course page alre
 ## How it works
 
 - **Core**: `CSD_Builder` turns a normalized course into nodes, linked by `@id`. The course points to the Yoast `#organization` as provider and to the page `WebPage` as `mainEntityOfPage`.
-- **Modules**: `courses` (Course, CourseInstance, Offer, Person) and `venues` (Place with address and coordinates). Without `venues`, an onsite class points to the organization as its location.
-- **Adapters**: one per data model, implementing `CSD_Adapter::get_course()`. Shipped: `varese` (simple products, attributes, ACF lesson plan, teacher and venue term meta).
+- **Modules**: `courses` (Course, CourseInstance, Offer, Person) and `venues` (Place with address and coordinates). Venues come from the `pa_sede` term of the class and its custom fields (`scse_location_address`, `_cap`, `_city`, `_province`, `_state`, `_latitude`, `_longitude`); a class without a venue with an address has no `location`.
+- **Adapters**: one per data model, implementing `CSD_Adapter::get_course()`. Shipped: `iic` (IIC Tokyo and Osaka: simple and variable products, one class per variation, sale window of the theme) and `varese` (simple products, attributes, ACF lesson plan, teacher and venue term meta). A course is a product with the school system id (`uid` or `pa_uid`).
 - Only fields that the course page shows are read. Teacher terms may hold personal data: adapters read a closed list of fields.
 
 ## Configuration
@@ -17,7 +17,7 @@ Constants, in `wp-config.php` or a site mu-plugin:
 
 | Constant | Meaning |
 |---|---|
-| `CSD_ADAPTER` | adapter key, e.g. `varese`. Required: without it the plugin does nothing. |
+| `CSD_ADAPTER` | adapter key: `iic` or `varese`. Required: without it the plugin does nothing. |
 | `CSD_MODULES` | comma separated, default `courses,venues`. |
 | `CSD_ONLY_TERMS` | comma separated `taxonomy:slug` pairs, e.g. `pa_materia:yoga,pa_materia:pilates`: output only for those courses (pilot). Use the subject attribute, not product categories, which are generic. |
 

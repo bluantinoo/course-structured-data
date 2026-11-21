@@ -261,28 +261,7 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 	 */
 	private function venue( WC_Product $product ) {
 		$terms = wc_get_product_terms( $product->get_id(), 'pa_sede' );
-		if ( ! $terms ) {
-			return null;
-		}
-		$term = $terms[0];
-		$meta = function ( $key ) use ( $term ) {
-			$value = trim( (string) get_term_meta( $term->term_id, 'scse_location_' . $key, true ) );
-			return '' !== $value ? $value : null;
-		};
-		$link = get_term_link( $term );
-
-		return array(
-			'id'          => $term->slug,
-			'name'        => $term->name,
-			'url'         => is_wp_error( $link ) ? null : $link,
-			'street'      => $meta( 'address' ),
-			'postal_code' => $meta( 'cap' ),
-			'locality'    => $meta( 'city' ),
-			'region'      => $meta( 'province' ),
-			'country'     => $meta( 'state' ),
-			'latitude'    => $meta( 'latitude' ),
-			'longitude'   => $meta( 'longitude' ),
-		);
+		return $terms ? CSD_Venue::from_term( $terms[0] ) : null;
 	}
 
 	/**

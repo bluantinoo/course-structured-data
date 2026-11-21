@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Builds Course, Person and Place nodes, linked by @id.
  *
  * Two modules: 'courses' (Course, CourseInstance, Offer, Person) and
- * 'venues' (Place with address and coordinates). Without the venues
- * module, an onsite instance points to the organization as its location.
+ * 'venues' (Place with address and coordinates). An onsite class without a
+ * venue with an address, or with the venues module off, has no location.
  */
 class CSD_Builder {
 
@@ -75,7 +75,7 @@ class CSD_Builder {
 				$people[ $person_id ]      = $this->person( $person_id, $teacher );
 			}
 
-			$location = $this->location( $instance, $organization_id, $places );
+			$location = $this->location( $instance, $places );
 			if ( $location ) {
 				$node['location'] = $location;
 			}
@@ -180,20 +180,20 @@ class CSD_Builder {
 	/**
 	 * Returns the location of an instance and collects the Place node.
 	 *
-	 * @param array  $instance        Normalized instance.
-	 * @param string $organization_id Organization @id.
-	 * @param array  $places          Collected Place nodes, by @id.
+	 * @param array $instance Normalized instance.
+	 * @param array $places   Collected Place nodes, by @id.
 	 * @return array|null
 	 */
-	private function location( array $instance, $organization_id, array &$places ) {
+	private function location( array $instance, array &$places ) {
 		$mode = $instance['mode'] ?? 'onsite';
 		if ( 'online' === $mode ) {
 			return array( '@type' => 'VirtualLocation' );
 		}
 
+		// location takes a Place: without a venue the property is left out.
 		$venue = $instance['venue'] ?? null;
 		if ( ! $venue || ! in_array( 'venues', $this->modules, true ) ) {
-			return array( '@id' => $organization_id );
+			return null;
 		}
 
 		$place_id            = $this->entity_id( $venue, 'place' );
@@ -281,6 +281,8 @@ class CSD_Builder {
 				'priceCurrency' => $offer['currency'] ?? null,
 				'availability'  => isset( $offer['availability'] ) ? 'https://schema.org/' . $offer['availability'] : null,
 				'description'   => $offer['note'] ?? null,
+				'validFrom'     => $offer['valid_from'] ?? null,
+				'validThrough'  => $offer['valid_through'] ?? null,
 				'url'           => $url,
 			),
 			array( $this, 'is_set' )
