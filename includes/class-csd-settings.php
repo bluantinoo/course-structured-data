@@ -26,8 +26,8 @@ class CSD_Settings {
 	 * @var array
 	 */
 	public static $adapters = array(
-		'iic'    => 'CSD_Adapter_IIC',
-		'varese' => 'CSD_Adapter_Varese',
+		'scuolasemplice' => 'CSD_Adapter_ScuolaSemplice',
+		'asp'            => 'CSD_Adapter_ASP',
 	);
 
 	/**
@@ -232,8 +232,8 @@ class CSD_Settings {
 						<td>
 							<select id="csd-adapter" name="<?php echo esc_attr( $name ); ?>[adapter]">
 								<option value=""><?php esc_html_e( 'None (no structured data)', 'course-structured-data' ); ?></option>
-								<option value="iic" <?php selected( $adapter, 'iic' ); ?>><?php esc_html_e( 'IIC Tokyo and Osaka (ScuolaSemplice sync)', 'course-structured-data' ); ?></option>
-								<option value="varese" <?php selected( $adapter, 'varese' ); ?>><?php esc_html_e( 'Varese Corsi (ASP Italia catalog)', 'course-structured-data' ); ?></option>
+								<option value="scuolasemplice" <?php selected( $adapter, 'scuolasemplice' ); ?>><?php esc_html_e( 'ScuolaSemplice: one class per variation, or a simple product', 'course-structured-data' ); ?></option>
+								<option value="asp" <?php selected( $adapter, 'asp' ); ?>><?php esc_html_e( 'ASP Italia: one product per class, lesson plan in custom fields', 'course-structured-data' ); ?></option>
 							</select>
 							<p class="description"><?php esc_html_e( 'Where the plugin reads the course data. A course is a product with the school system id (uid).', 'course-structured-data' ); ?></p>
 						</td>

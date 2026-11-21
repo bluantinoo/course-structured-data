@@ -1,6 +1,6 @@
 <?php
 /**
- * Adapter for the IIC Tokyo and IIC Osaka data model (catalog synced from ScuolaSemplice).
+ * Adapter for catalogs synced from ScuolaSemplice.
  *
  * @package Course_Structured_Data
  */
@@ -17,12 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Simple products are a single class: the same data are product attributes and
  * the lesson calendar is the pa_calendario meta of the product.
  *
- * Availability follows the theme's sale window (iic_sale_state) and seat
- * symbols, so the schema says what the class box says.
+ * Availability follows the site's sale window and low stock threshold, given by
+ * the theme through the 'csd_sale_state' and 'csd_low_stock_threshold' filters,
+ * so the schema says what the class box says.
  */
-class CSD_Adapter_IIC implements CSD_Adapter {
-
-	const TIMEZONE = 'Asia/Tokyo';
+class CSD_Adapter_ScuolaSemplice implements CSD_Adapter {
 
 	/**
 	 * Taxonomy of the subject attribute, listed on the settings page.
@@ -85,7 +84,7 @@ class CSD_Adapter_IIC implements CSD_Adapter {
 		$instance = array(
 			'code'     => $reader( $item, 'pa_codice-corso' ),
 			'mode'     => $this->mode( $reader( $item, 'pa_presenza-online' ) ),
-			'timezone' => self::TIMEZONE,
+			'timezone' => wp_timezone_string(),
 			'teachers' => $this->teachers( $reader( $item, 'pa_docente' ) ),
 			'venue'    => CSD_Venue::from_name( $reader( $item, 'pa_sede' ) ),
 			'offer'    => $this->offer( $item ),
@@ -133,8 +132,18 @@ class CSD_Adapter_IIC implements CSD_Adapter {
 			'currency' => get_woocommerce_currency(),
 		);
 
-		$state = function_exists( 'iic_sale_state' ) ? iic_sale_state( $item ) : null;
-		if ( $state ) {
+		/**
+		 * Filters the sale window of a class or simple course.
+		 *
+		 * Null when the site has none; otherwise an array with 'open' (bool),
+		 * 'phase' ('before' or 'after' when closed), 'from' and 'to'
+		 * (DateTimeInterface or null).
+		 *
+		 * @param array|null $state Sale window.
+		 * @param WC_Product $item  Variation or simple product.
+		 */
+		$state = apply_filters( 'csd_sale_state', null, $item );
+		if ( is_array( $state ) && isset( $state['open'] ) ) {
 			if ( $state['from'] instanceof DateTimeInterface ) {
 				$offer['valid_from'] = $state['from']->format( 'c' );
 			}
@@ -155,7 +164,12 @@ class CSD_Adapter_IIC implements CSD_Adapter {
 		}
 
 		$offer['availability'] = 'InStock';
-		$threshold             = function_exists( 'iic_seat_symbols_threshold' ) ? iic_seat_symbols_threshold() : 4;
+		/**
+		 * Filters the number of places at or under which a class counts as almost full.
+		 *
+		 * @param int $threshold Places left.
+		 */
+		$threshold             = (int) apply_filters( 'csd_low_stock_threshold', 4 );
 		if ( $item->managing_stock() && (int) $item->get_stock_quantity() <= $threshold ) {
 			$offer['availability'] = 'LimitedAvailability';
 		}
@@ -212,7 +226,7 @@ class CSD_Adapter_IIC implements CSD_Adapter {
 			return array();
 		}
 
-		$zone    = new DateTimeZone( self::TIMEZONE );
+		$zone    = wp_timezone();
 		$lessons = array();
 		foreach ( $plan as $lesson ) {
 			if ( empty( $lesson['starttime'] ) || empty( $lesson['endtime'] ) ) {
@@ -254,7 +268,7 @@ class CSD_Adapter_IIC implements CSD_Adapter {
 
 	/**
 	 * Teachers by name, as the class box shows them; linked to the teacher page
-	 * only where the site has one (Tokyo; Osaka asked for none).
+	 * only where the site has public teacher pages.
 	 *
 	 * @param string $value Comma separated names.
 	 * @return array

@@ -8,23 +8,23 @@ The goal is to let search engines and AI assistants read what a course page alre
 
 - **Core**: `CSD_Builder` turns a normalized course into nodes, linked by `@id`. The course points to the Yoast `#organization` as provider and to the page `WebPage` as `mainEntityOfPage`.
 - **Modules**: `courses` (Course, CourseInstance, Offer, Person) and `venues` (Place with address and coordinates). Venues come from the `pa_sede` term of the class and its custom fields (`scse_location_address`, `_cap`, `_city`, `_province`, `_state`, `_latitude`, `_longitude`); a class without a venue with an address has no `location`.
-- **Adapters**: one per data model, implementing `CSD_Adapter::get_course()`. Shipped: `iic` (IIC Tokyo and Osaka: simple and variable products, one class per variation, sale window of the theme) and `varese` (simple products, attributes, ACF lesson plan, teacher and venue term meta). A course is a product with the school system id (`uid` or `pa_uid`).
+- **Adapters**: one per data model, implementing `CSD_Adapter::get_course()`. Shipped: `scuolasemplice` (catalogs synced from ScuolaSemplice: variable products with one class per variation, or simple products; sale window and low stock threshold from the theme through the `csd_sale_state` and `csd_low_stock_threshold` filters) and `asp` (catalogs written by ASP Italia: one simple product per class, ACF lesson plan, teacher and venue term meta). A course is a product with the school system id (`uid` or `pa_uid`).
 - Only fields that the course page shows are read. Teacher terms may hold personal data: adapters read a closed list of fields.
 
 ## Configuration
 
-**Settings, Course Structured Data**: data model (adapter), modules, subject values left out of `about` (course features stored in the subject attribute), and an optional limit to some subjects for a trial. The subject list is read from the adapter's subject taxonomy (`pa_subject` on IIC, `pa_materia` on Varese). Italian translation included.
+**Settings, Course Structured Data**: data model (adapter), modules, subject values left out of `about` (course features stored in the subject attribute), and an optional limit to some subjects for a trial. The subject list is read from the adapter's subject taxonomy (`pa_subject` for ScuolaSemplice, `pa_materia` for ASP Italia). Italian translation included.
 
 Until the page is saved, these constants give the values (in `wp-config.php` or a site mu-plugin):
 
 | Constant | Meaning |
 |---|---|
-| `CSD_ADAPTER` | adapter key: `iic` or `varese`. |
+| `CSD_ADAPTER` | adapter key: `scuolasemplice` or `asp`. |
 | `CSD_MODULES` | comma separated, default `courses,venues`. |
 | `CSD_EXCLUDE_SUBJECTS` | comma separated subject values left out of `about`. |
 | `CSD_ONLY_TERMS` | comma separated `taxonomy:slug` pairs: output only for those courses. |
 
-Filters: `csd_adapter` (return a `CSD_Adapter` object), `csd_product_enabled` (bool, product).
+Filters: `csd_adapter` (return a `CSD_Adapter` object), `csd_product_enabled` (bool, product), `csd_sale_state` (sale window of a class: array with `open`, `phase`, `from`, `to`), `csd_low_stock_threshold` (int).
 
 ## Check
 

@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Venue term meta, shared by the adapters: scse_location_address, _cap,
  * _city, _province, _state, _latitude, _longitude (the field names of the
- * Varese Corsi catalog, reused on the other sites).
+ * ASP Italia catalog, reused by the other adapters).
  */
 class CSD_Venue {
 

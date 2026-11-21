@@ -1,6 +1,6 @@
 <?php
 /**
- * Adapter for the Varese Corsi data model (catalog written by ASP Italia).
+ * Adapter for catalogs written by ASP Italia.
  *
  * @package Course_Structured_Data
  */
@@ -16,9 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Products are simple: one product is one class. Variable products are not
  * used on this site (none on 2026-11-21) and are skipped.
  */
-class CSD_Adapter_Varese implements CSD_Adapter {
-
-	const TIMEZONE = 'Europe/Rome';
+class CSD_Adapter_ASP implements CSD_Adapter {
 
 	/**
 	 * Italian weekday names as shown in pa_giorno.
@@ -63,7 +61,7 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 		$instance = array(
 			'code'     => $code,
 			'mode'     => $this->mode( $this->attribute( $product, 'pa_modalita_corso' ) ),
-			'timezone' => self::TIMEZONE,
+			'timezone' => wp_timezone_string(),
 			'by_day'   => $this->by_day( $this->attribute( $product, 'pa_giorno' ) ),
 			'teachers' => $this->teachers( $product ),
 			'venue'    => $this->venue( $product ),
@@ -108,7 +106,7 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 	}
 
 	/**
-	 * Offer with the availability the course page shows (theme: varese_corsi_change_stock_message
+	 * Offer with the availability the course page shows (stock message of the theme
 	 * and show_cart_or_waiting_button_shortcode):
 	 *   not purchasable              -> "Iscrizioni Chiuse"            -> OutOfStock
 	 *   in stock, under 5 places or
@@ -169,7 +167,7 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 			return array();
 		}
 
-		$zone    = new DateTimeZone( self::TIMEZONE );
+		$zone    = wp_timezone();
 		$lessons = array();
 		foreach ( $plan as $lesson ) {
 			if ( empty( $lesson['start'] ) || empty( $lesson['end'] ) ) {
