@@ -23,7 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     venue: { id, name, url, street, postal_code, locality, region, country, latitude, longitude },
  *     offer: { price, currency, availability (schema.org ItemAvailability name), note (text shown on the page, e.g. waiting list) }
  *
- * Only data that the course page shows must be returned.
+ * Only data that the course page shows must be returned. Which products are courses is the
+ * adapter's call: on the sites in use, a course is a product with the school system id (uid).
  */
 interface CSD_Adapter {
 

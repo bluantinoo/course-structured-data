@@ -43,11 +43,13 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 			return null;
 		}
 
-		$code    = $this->attribute( $product, 'pa_codice_corso' );
-		$lessons = $this->lessons( $product );
-		if ( '' === $code && ! $lessons ) {
+		// A course is a product with the school system id: gift cards and other products have none.
+		if ( '' === $this->attribute( $product, 'uid' ) ) {
 			return null;
 		}
+
+		$code    = $this->attribute( $product, 'pa_codice_corso' );
+		$lessons = $this->lessons( $product );
 
 		$instance = array(
 			'code'     => $code,

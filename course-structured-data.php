@@ -3,7 +3,7 @@
  * Plugin Name:       Course Structured Data
  * Plugin URI:        https://github.com/bluantinoo/course-structured-data
  * Description:       Describes courses sold as WooCommerce products with schema.org Course, CourseInstance and Offer, plus the teacher and the venue, inside the Yoast SEO graph.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Author:            Diego Vagnoli
  * Author URI:        https://diegovagnoli.it
  * License:           GPL-2.0-or-later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CSD_VERSION', '0.1.0' );
+define( 'CSD_VERSION', '0.1.1' );
 define( 'CSD_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once CSD_DIR . 'includes/interface-csd-adapter.php';
