@@ -36,6 +36,15 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 	);
 
 	/**
+	 * Taxonomy of the subject attribute, listed on the settings page.
+	 *
+	 * @return string
+	 */
+	public function subject_taxonomy() {
+		return 'pa_materia';
+	}
+
+	/**
 	 * {@inheritdoc}
 	 */
 	public function get_course( WC_Product $product ) {

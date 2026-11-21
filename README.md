@@ -13,14 +13,16 @@ The goal is to let search engines and AI assistants read what a course page alre
 
 ## Configuration
 
-Constants, in `wp-config.php` or a site mu-plugin:
+**Settings, Course Structured Data**: data model (adapter), modules, subject values left out of `about` (course features stored in the subject attribute), and an optional limit to some subjects for a trial. The subject list is read from the adapter's subject taxonomy (`pa_subject` on IIC, `pa_materia` on Varese). Italian translation included.
+
+Until the page is saved, these constants give the values (in `wp-config.php` or a site mu-plugin):
 
 | Constant | Meaning |
 |---|---|
-| `CSD_ADAPTER` | adapter key: `iic` or `varese`. Required: without it the plugin does nothing. |
+| `CSD_ADAPTER` | adapter key: `iic` or `varese`. |
 | `CSD_MODULES` | comma separated, default `courses,venues`. |
-| `CSD_EXCLUDE_SUBJECTS` | comma separated subject values left out of `about`: course features stored in the subject attribute. |
-| `CSD_ONLY_TERMS` | comma separated `taxonomy:slug` pairs, e.g. `pa_materia:yoga,pa_materia:pilates`: output only for those courses (pilot). Use the subject attribute, not product categories, which are generic. |
+| `CSD_EXCLUDE_SUBJECTS` | comma separated subject values left out of `about`. |
+| `CSD_ONLY_TERMS` | comma separated `taxonomy:slug` pairs: output only for those courses. |
 
 Filters: `csd_adapter` (return a `CSD_Adapter` object), `csd_product_enabled` (bool, product).
 

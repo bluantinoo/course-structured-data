@@ -12,14 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Entry point.
  *
- * Configuration, from wp-config.php or a site mu-plugin:
- *   CSD_ADAPTER          adapter key ('iic' or 'varese'); filter 'csd_adapter' can return an object instead.
- *   CSD_MODULES          comma separated modules, default 'courses,venues'.
- *   CSD_EXCLUDE_SUBJECTS comma separated subject values left out of 'about' (course features
- *                        stored in the subject attribute, e.g. 'trial lesson available').
- *   CSD_ONLY_TERMS       comma separated 'taxonomy:slug' pairs, e.g. 'pa_materia:yoga,pa_materia:pilates':
- *                        limits output to those courses (pilot). Product categories are generic on
- *                        these sites: the subject attribute is the precise one.
+ * Configuration: Settings, Course Structured Data (CSD_Settings). Until that page is
+ * saved, the CSD_* constants give the values: CSD_ADAPTER, CSD_MODULES,
+ * CSD_EXCLUDE_SUBJECTS, CSD_ONLY_TERMS ('taxonomy:slug' pairs). Filters:
+ * 'csd_adapter' (adapter object), 'csd_product_enabled' (bool, product).
  */
 class CSD_Plugin {
 
@@ -29,6 +25,9 @@ class CSD_Plugin {
 	public static function init() {
 		if ( ! class_exists( 'WooCommerce' ) || ! defined( 'WPSEO_VERSION' ) ) {
 			return;
+		}
+		if ( is_admin() ) {
+			CSD_Settings::init_admin();
 		}
 		if ( ! self::adapter() ) {
 			return;
@@ -52,17 +51,13 @@ class CSD_Plugin {
 			return $adapter;
 		}
 
-		$key      = defined( 'CSD_ADAPTER' ) ? CSD_ADAPTER : '';
-		$adapters = array(
-			'iic'    => 'CSD_Adapter_IIC',
-			'varese' => 'CSD_Adapter_Varese',
-		);
-		$instance = isset( $adapters[ $key ] ) ? new $adapters[ $key ]() : null;
+		$key      = CSD_Settings::adapter_key();
+		$instance = isset( CSD_Settings::$adapters[ $key ] ) ? new CSD_Settings::$adapters[ $key ]() : null;
 
 		/**
 		 * Filters the adapter that reads the site's course data.
 		 *
-		 * @param CSD_Adapter|null $instance Adapter from CSD_ADAPTER, or null.
+		 * @param CSD_Adapter|null $instance Adapter from the settings, or null.
 		 */
 		$instance = apply_filters( 'csd_adapter', $instance );
 		$adapter  = $instance instanceof CSD_Adapter ? $instance : null;
@@ -76,8 +71,7 @@ class CSD_Plugin {
 	 * @return string[]
 	 */
 	public static function modules() {
-		$modules = defined( 'CSD_MODULES' ) ? CSD_MODULES : 'courses,venues';
-		return array_filter( array_map( 'trim', explode( ',', $modules ) ) );
+		return CSD_Settings::modules();
 	}
 
 	/**
@@ -88,7 +82,13 @@ class CSD_Plugin {
 	 */
 	public static function is_enabled_for( WC_Product $product ) {
 		$enabled = true;
-		if ( defined( 'CSD_ONLY_TERMS' ) && '' !== CSD_ONLY_TERMS ) {
+		$only    = CSD_Settings::only_subjects();
+		$adapter = self::adapter();
+		if ( null !== $only ) {
+			if ( $only && $adapter && method_exists( $adapter, 'subject_taxonomy' ) ) {
+				$enabled = has_term( $only, $adapter->subject_taxonomy(), $product->get_id() );
+			}
+		} elseif ( defined( 'CSD_ONLY_TERMS' ) && '' !== CSD_ONLY_TERMS ) {
 			$enabled = false;
 			foreach ( array_filter( array_map( 'trim', explode( ',', CSD_ONLY_TERMS ) ) ) as $pair ) {
 				list( $taxonomy, $slug ) = array_pad( explode( ':', $pair, 2 ), 2, '' );
@@ -124,9 +124,8 @@ class CSD_Plugin {
 		if ( ! $course ) {
 			return array();
 		}
-		if ( ! empty( $course['subject'] ) && defined( 'CSD_EXCLUDE_SUBJECTS' ) ) {
-			$excluded          = array_map( 'trim', explode( ',', CSD_EXCLUDE_SUBJECTS ) );
-			$course['subject'] = array_values( array_diff( (array) $course['subject'], $excluded ) );
+		if ( ! empty( $course['subject'] ) ) {
+			$course['subject'] = array_values( array_diff( (array) $course['subject'], CSD_Settings::excluded_subjects() ) );
 		}
 		$builder = new CSD_Builder( self::modules() );
 		return $builder->build( $course, $page_id, $organization_id );

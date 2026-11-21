@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Course Structured Data 0.3.0\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Domain: course-structured-data\n"
+
+msgid "Courses: Course, classes, offer and teacher"
+msgstr "Corsi: corso, classi, offerta e docente"
+
+msgid "Venues: place of each class, from the venue attribute and its address fields"
+msgstr "Sedi: luogo di ogni classe, dall'attributo sede e dai suoi campi di indirizzo"
+
+msgid "Course Structured Data"
+msgstr "Dati strutturati dei corsi"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Describes each course page with schema.org Course, its classes, offer, teacher and venue, inside the Yoast SEO graph. Only data the page already shows are used."
+msgstr "Descrive ogni pagina corso con schema.org Course: classi, offerta, docente e sede, dentro il grafo di Yoast SEO. Usa solo dati che la pagina mostra già."
+
+msgid "Not saved yet: the values below come from the CSD_* constants of the site, or the defaults. Saving this page makes them the settings of the site."
+msgstr "Non ancora salvate: i valori qui sotto vengono dalle costanti CSD_* del sito, o dai valori predefiniti. Salvando la pagina diventano le impostazioni del sito."
+
+msgid "Data model"
+msgstr "Modello dei dati"
+
+msgid "None (no structured data)"
+msgstr "Nessuno (niente dati strutturati)"
+
+msgid "IIC Tokyo and Osaka (ScuolaSemplice sync)"
+msgstr "IIC Tokyo e Osaka (sync da ScuolaSemplice)"
+
+msgid "Varese Corsi (ASP Italia catalog)"
+msgstr "Varese Corsi (catalogo ASP Italia)"
+
+msgid "Where the plugin reads the course data. A course is a product with the school system id (uid)."
+msgstr "Da dove il plugin legge i dati dei corsi. Un corso è un prodotto con l'id del gestionale (uid)."
+
+msgid "Modules"
+msgstr "Moduli"
+
+msgid "Subjects left out"
+msgstr "Materie escluse"
+
+msgid "Choose and save a data model first."
+msgstr "Prima scegli e salva un modello dei dati."
+
+msgid "Values of the subject attribute that are course features, not subjects: they are not declared as what the course is about."
+msgstr "Valori dell'attributo materia che sono caratteristiche del corso e non materie: non vengono dichiarati come argomento del corso."
+
+msgid "Only these subjects"
+msgstr "Solo queste materie"
+
+msgid "Limits the structured data to courses with one of these subjects, for a trial. Nothing ticked: all courses."
+msgstr "Limita i dati strutturati ai corsi con una di queste materie, per una prova. Nessuna spunta: tutti i corsi."
+
+msgid "Check a product from the command line: wp course-schema show <product ID>"
+msgstr "Controllo di un prodotto da riga di comando: wp course-schema show <ID prodotto>"
+

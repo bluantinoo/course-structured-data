@@ -25,6 +25,15 @@ class CSD_Adapter_IIC implements CSD_Adapter {
 	const TIMEZONE = 'Asia/Tokyo';
 
 	/**
+	 * Taxonomy of the subject attribute, listed on the settings page.
+	 *
+	 * @return string
+	 */
+	public function subject_taxonomy() {
+		return 'pa_subject';
+	}
+
+	/**
 	 * {@inheritdoc}
 	 */
 	public function get_course( WC_Product $product ) {
