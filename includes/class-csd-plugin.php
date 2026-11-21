@@ -15,7 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Configuration, from wp-config.php or a site mu-plugin:
  *   CSD_ADAPTER          adapter key ('varese'); filter 'csd_adapter' can return an object instead.
  *   CSD_MODULES          comma separated modules, default 'courses,venues'.
- *   CSD_ONLY_CATEGORIES  comma separated product_cat slugs: limits output to those courses (pilot).
+ *   CSD_ONLY_TERMS       comma separated 'taxonomy:slug' pairs, e.g. 'pa_materia:yoga,pa_materia:pilates':
+ *                        limits output to those courses (pilot). Product categories are generic on
+ *                        these sites: the subject attribute is the precise one.
  */
 class CSD_Plugin {
 
@@ -83,9 +85,15 @@ class CSD_Plugin {
 	 */
 	public static function is_enabled_for( WC_Product $product ) {
 		$enabled = true;
-		if ( defined( 'CSD_ONLY_CATEGORIES' ) && '' !== CSD_ONLY_CATEGORIES ) {
-			$slugs   = array_filter( array_map( 'trim', explode( ',', CSD_ONLY_CATEGORIES ) ) );
-			$enabled = has_term( $slugs, 'product_cat', $product->get_id() );
+		if ( defined( 'CSD_ONLY_TERMS' ) && '' !== CSD_ONLY_TERMS ) {
+			$enabled = false;
+			foreach ( array_filter( array_map( 'trim', explode( ',', CSD_ONLY_TERMS ) ) ) as $pair ) {
+				list( $taxonomy, $slug ) = array_pad( explode( ':', $pair, 2 ), 2, '' );
+				if ( '' !== $slug && has_term( $slug, $taxonomy, $product->get_id() ) ) {
+					$enabled = true;
+					break;
+				}
+			}
 		}
 
 		/**

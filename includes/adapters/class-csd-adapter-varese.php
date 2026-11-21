@@ -56,11 +56,7 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 			'by_day'   => $this->by_day( $this->attribute( $product, 'pa_giorno' ) ),
 			'teachers' => $this->teachers( $product ),
 			'venue'    => $this->venue( $product ),
-			'offer'    => array(
-				'price'        => $product->get_price(),
-				'currency'     => get_woocommerce_currency(),
-				'availability' => $product->is_in_stock() ? 'InStock' : 'SoldOut',
-			),
+			'offer'    => $this->offer( $product ),
 		);
 
 		if ( $lessons ) {
@@ -98,6 +94,45 @@ class CSD_Adapter_Varese implements CSD_Adapter {
 			'subject'     => $this->attribute( $product, 'pa_materia' ),
 			'instances'   => array( $instance ),
 		);
+	}
+
+	/**
+	 * Offer with the availability the course page shows (theme: varese_corsi_change_stock_message
+	 * and show_cart_or_waiting_button_shortcode):
+	 *   not purchasable              -> "Iscrizioni Chiuse"            -> OutOfStock
+	 *   in stock, under 5 places or
+	 *   under half of the max seats  -> "Rimangono pochi posti"        -> LimitedAvailability
+	 *   in stock                     -> "Ci sono ancora posti liberi"  -> InStock
+	 *   out of stock with waitlist   -> "Lista attesa disponibile"     -> SoldOut, with that note
+	 *   out of stock                 -> "Non ci sono più posti liberi" -> SoldOut
+	 *
+	 * @param WC_Product $product Product.
+	 * @return array
+	 */
+	private function offer( WC_Product $product ) {
+		$offer = array(
+			'price'    => $product->get_price(),
+			'currency' => get_woocommerce_currency(),
+		);
+
+		if ( ! $product->is_purchasable() ) {
+			$offer['availability'] = 'OutOfStock';
+		} elseif ( $product->is_in_stock() ) {
+			$offer['availability'] = 'InStock';
+			if ( $product->managing_stock() ) {
+				$stock     = (int) $product->get_stock_quantity();
+				$max_seats = (int) get_post_meta( $product->get_id(), 'scse_product_maxseats', true );
+				if ( $stock < 5 || ( $max_seats > 0 && $max_seats / 2 > $stock ) ) {
+					$offer['availability'] = 'LimitedAvailability';
+				}
+			}
+		} else {
+			$offer['availability'] = 'SoldOut';
+			if ( '' !== (string) get_post_meta( $product->get_id(), 'scse_product_enablewaitinglist', true ) && '0' !== (string) get_post_meta( $product->get_id(), 'scse_product_enablewaitinglist', true ) ) {
+				$offer['note'] = 'Lista di attesa disponibile';
+			}
+		}
+		return $offer;
 	}
 
 	/**

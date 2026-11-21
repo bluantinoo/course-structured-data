@@ -19,7 +19,7 @@ Constants, in `wp-config.php` or a site mu-plugin:
 |---|---|
 | `CSD_ADAPTER` | adapter key, e.g. `varese`. Required: without it the plugin does nothing. |
 | `CSD_MODULES` | comma separated, default `courses,venues`. |
-| `CSD_ONLY_CATEGORIES` | comma separated `product_cat` slugs: output only for those courses (pilot). |
+| `CSD_ONLY_TERMS` | comma separated `taxonomy:slug` pairs, e.g. `pa_materia:yoga,pa_materia:pilates`: output only for those courses (pilot). Use the subject attribute, not product categories, which are generic. |
 
 Filters: `csd_adapter` (return a `CSD_Adapter` object), `csd_product_enabled` (bool, product).
 

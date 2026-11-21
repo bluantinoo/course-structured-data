@@ -280,6 +280,7 @@ class CSD_Builder {
 				'price'         => (string) $offer['price'],
 				'priceCurrency' => $offer['currency'] ?? null,
 				'availability'  => isset( $offer['availability'] ) ? 'https://schema.org/' . $offer['availability'] : null,
+				'description'   => $offer['note'] ?? null,
 				'url'           => $url,
 			),
 			array( $this, 'is_set' )
