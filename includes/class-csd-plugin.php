@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Configuration, from wp-config.php or a site mu-plugin:
  *   CSD_ADAPTER          adapter key ('iic' or 'varese'); filter 'csd_adapter' can return an object instead.
  *   CSD_MODULES          comma separated modules, default 'courses,venues'.
+ *   CSD_EXCLUDE_SUBJECTS comma separated subject values left out of 'about' (course features
+ *                        stored in the subject attribute, e.g. 'trial lesson available').
  *   CSD_ONLY_TERMS       comma separated 'taxonomy:slug' pairs, e.g. 'pa_materia:yoga,pa_materia:pilates':
  *                        limits output to those courses (pilot). Product categories are generic on
  *                        these sites: the subject attribute is the precise one.
@@ -121,6 +123,10 @@ class CSD_Plugin {
 		$course = self::adapter()->get_course( $product );
 		if ( ! $course ) {
 			return array();
+		}
+		if ( ! empty( $course['subject'] ) && defined( 'CSD_EXCLUDE_SUBJECTS' ) ) {
+			$excluded          = array_map( 'trim', explode( ',', CSD_EXCLUDE_SUBJECTS ) );
+			$course['subject'] = array_values( array_diff( (array) $course['subject'], $excluded ) );
 		}
 		$builder = new CSD_Builder( self::modules() );
 		return $builder->build( $course, $page_id, $organization_id );
