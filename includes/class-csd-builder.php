@@ -69,7 +69,16 @@ class CSD_Builder {
 				$node['endDate'] = $schedule['endDate'];
 			}
 
-			foreach ( $instance['teachers'] ?? array() as $teacher ) {
+			/**
+			 * Teachers of a class, as the adapter read them: a site can leave out
+			 * the ones it does not show publicly.
+			 *
+			 * @param array $teachers List of { id, name, description, url }.
+			 * @param array $instance Normalized class.
+			 * @param array $course   Normalized course.
+			 */
+			$teachers = apply_filters( 'csd_teachers', $instance['teachers'] ?? array(), $instance, $course );
+			foreach ( (array) $teachers as $teacher ) {
 				$person_id                 = $this->entity_id( $teacher, 'person' );
 				$node['instructor'][]      = array( '@id' => $person_id );
 				$people[ $person_id ]      = $this->person( $person_id, $teacher );

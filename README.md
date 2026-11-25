@@ -24,7 +24,7 @@ Until the page is saved, these constants give the values (in `wp-config.php` or 
 | `CSD_EXCLUDE_SUBJECTS` | comma separated subject values left out of `about`. |
 | `CSD_ONLY_TERMS` | comma separated `taxonomy:slug` pairs: output only for those courses. |
 
-Filters: `csd_adapter` (return a `CSD_Adapter` object), `csd_product_enabled` (bool, product), `csd_sale_state` (sale window of a class: array with `open`, `phase`, `from`, `to`), `csd_low_stock_threshold` (int).
+Filters: `csd_adapter` (return a `CSD_Adapter` object), `csd_product_enabled` (bool, product), `csd_sale_state` (sale window of a class: array with `open`, `phase`, `from`, `to`), `csd_low_stock_threshold` (int), `csd_teachers` (teachers of a class before they become `Person` nodes: list of `id`, `name`, `description`, `url`, plus the class and the course; return fewer to leave some out, e.g. teachers the site hides).
 
 ## Check
 
