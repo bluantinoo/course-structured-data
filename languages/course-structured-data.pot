@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Course Structured Data 0.4.0\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Domain: course-structured-data\n"
+
+msgid "Courses: Course, classes, offer and teacher"
+msgstr ""
+
+msgid "Venues: place of each class, from the venue attribute and its address fields"
+msgstr ""
+
+msgid "Course Structured Data"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Describes each course page with schema.org Course, its classes, offer, teacher and venue, inside the Yoast SEO graph. Only data the page already shows are used."
+msgstr ""
+
+msgid "Not saved yet: the values below come from the CSD_* constants of the site, or the defaults. Saving this page makes them the settings of the site."
+msgstr ""
+
+msgid "Data model"
+msgstr ""
+
+msgid "None (no structured data)"
+msgstr ""
+
+msgid "ScuolaSemplice: one class per variation, or a simple product"
+msgstr ""
+
+msgid "ASP Italia: one product per class, lesson plan in custom fields"
+msgstr ""
+
+msgid "Where the plugin reads the course data. A course is a product with the school system id (uid)."
+msgstr ""
+
+msgid "Modules"
+msgstr ""
+
+msgid "Subjects left out"
+msgstr ""
+
+msgid "Choose and save a data model first."
+msgstr ""
+
+msgid "Values of the subject attribute that are course features, not subjects: they are not declared as what the course is about."
+msgstr ""
+
+msgid "Only these subjects"
+msgstr ""
+
+msgid "Limits the structured data to courses with one of these subjects, for a trial. Nothing ticked: all courses."
+msgstr ""
+
+msgid "Check a product from the command line: wp course-schema show <product ID>"
+msgstr ""
+
