@@ -20,6 +20,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class CSD_Plugin {
 
 	/**
+	 * Whether the Yoast graph of the current page has the Course of this plugin.
+	 *
+	 * @var bool
+	 */
+	private static $course_in_graph = false;
+
+	/**
 	 * Hooks everything once WooCommerce and Yoast SEO are loaded.
 	 */
 	public static function init() {
@@ -34,6 +41,8 @@ class CSD_Plugin {
 		}
 
 		add_filter( 'wpseo_schema_graph_pieces', array( __CLASS__, 'add_graph_piece' ), 11, 2 );
+		add_filter( 'wpseo_schema_graph', array( __CLASS__, 'note_course' ), PHP_INT_MAX );
+		add_filter( 'woocommerce_structured_data_type_for_page', array( __CLASS__, 'drop_product_types' ) );
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			WP_CLI::add_command( 'course-schema show', array( __CLASS__, 'cli_show' ) );
@@ -142,6 +151,43 @@ class CSD_Plugin {
 		require_once CSD_DIR . 'includes/class-csd-graph-piece.php';
 		$pieces[] = new CSD_Graph_Piece( $context );
 		return $pieces;
+	}
+
+	/**
+	 * Notes whether the finished Yoast graph has the Course, last of all filters:
+	 * another filter may have taken it out.
+	 *
+	 * @param array $graph Yoast schema graph.
+	 * @return array The same graph.
+	 */
+	public static function note_course( $graph ) {
+		self::$course_in_graph = false;
+		foreach ( is_array( $graph ) ? $graph : array() as $node ) {
+			if ( isset( $node['@type'], $node['@id'] ) && in_array( 'Course', (array) $node['@type'], true ) && '#course' === substr( $node['@id'], -7 ) ) {
+				self::$course_in_graph = true;
+				break;
+			}
+		}
+		return $graph;
+	}
+
+	/**
+	 * Leaves WooCommerce's own Product, and the Review nodes that describe one, out of
+	 * the pages that got a Course.
+	 *
+	 * WooCommerce asks for the types in the footer, after Yoast has built its graph
+	 * in the head. Since WooCommerce 11.4 the Product is printed there even when the
+	 * page template never runs woocommerce_single_product_summary. A product without
+	 * a Course in the graph keeps its Product.
+	 *
+	 * @param string[] $types Structured data types WooCommerce prints on this page.
+	 * @return string[]
+	 */
+	public static function drop_product_types( $types ) {
+		if ( ! self::$course_in_graph ) {
+			return $types;
+		}
+		return array_diff( (array) $types, array( 'product', 'review' ) );
 	}
 
 	/**

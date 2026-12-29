@@ -36,7 +36,7 @@ wp course-schema show <product-id>
 
 - Not a schema plugin for any WooCommerce shop: it describes courses, and only for the data models of its adapters. On another catalog it does nothing until an adapter is written for it (`csd_adapter` filter).
 - Not a replacement for Yoast SEO: it adds nodes to the Yoast graph and needs it. Without Yoast it outputs nothing.
-- It reads only what the course page shows (the availability follows the page's stock states, the waiting list note is a fixed Italian text), and it does not output `Product`: a course is a `Course` with its classes and offers.
+- It reads only what the course page shows (the availability follows the page's stock states, the waiting list note is a fixed Italian text), and it does not output `Product`: a course is a `Course` with its classes and offers. On the pages where it adds a `Course`, it also leaves out the `Product` and `Review` markup of WooCommerce, which since 11.4 is printed even when the page is built with a page builder. Products without a `Course` keep it.
 
 ## Requirements
 

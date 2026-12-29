@@ -4,7 +4,7 @@ Tags: schema, structured data, course, woocommerce, yoast
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,11 +41,17 @@ Then the plugin does nothing until an adapter is written for your data model: a 
 
 == Changelog ==
 
+= 0.4.1 =
+* Course pages no longer carry the Product (and Review) markup that WooCommerce prints on its own, since 11.4 also on pages built with a page builder: a page with a Course no longer describes itself as a Product too. Products without a Course keep their Product markup.
+
 = 0.4.0 =
 * Updates from the GitHub releases of the plugin.
 * First public release.
 
 == Upgrade Notice ==
+
+= 0.4.1 =
+Removes the Product markup of WooCommerce from course pages, where the Course already describes the page.
 
 = 0.4.0 =
 From this version the plugin updates itself from its GitHub releases.
